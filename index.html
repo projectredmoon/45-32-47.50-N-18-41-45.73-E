@@ -3,27 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DIY iPod — Tajni Sef</title>
+<title>SYS://DIY_IPOD</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;700&display=swap');
 
   :root {
-    --bg-color: #16181d;
-    --card-bg: #22252d;
-    --border-color: #3d4352;
-    --text-color: #e6e9ef;
+    --bg-color: #0d1015;
+    --card-bg: #131820;
+    --border-color: #2e3b4e;
+    --text-color: #a8ff78;
+    --subtext-color: #c5d1eb;
     --accent-color: #ffd54f;
-    --btn-bg: #323744;
+    --scanline-opacity: 0.14;
   }
 
-  /* Svijetloplava tema za Level: Plava bicikla */
+  /* Svijetloplava tema za Level 3: Plava bicikla */
   body.theme-blue-bike {
     --bg-color: #cbe8ff;
     --card-bg: #f0f8ff;
     --border-color: #2b5b84;
-    --text-color: #13314d;
+    --text-color: #0277bd;
+    --subtext-color: #13314d;
     --accent-color: #0288d1;
-    --btn-bg: #b3ddff;
+    --scanline-opacity: 0.04;
   }
 
   * {
@@ -34,7 +36,7 @@
 
   body {
     background-color: var(--bg-color);
-    color: var(--text-color);
+    color: var(--subtext-color);
     font-family: 'JetBrains Mono', monospace;
     min-height: 100vh;
     display: flex;
@@ -44,56 +46,114 @@
     padding: 20px;
     transition: background-color 0.4s ease, color 0.4s ease;
     overflow: hidden;
+    position: relative;
   }
 
-  .game-container {
+  /* Suptilne CRT pixel scanlines preko ekrana */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, var(--scanline-opacity)),
+      rgba(0, 0, 0, var(--scanline-opacity)) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .terminal-window {
     width: 100%;
-    max-width: 540px;
+    max-width: 580px;
     background: var(--card-bg);
     border: 4px solid var(--border-color);
-    box-shadow: 0 10px 0 rgba(0, 0, 0, 0.25);
-    padding: 28px 24px;
+    box-shadow: 0 12px 0 rgba(0, 0, 0, 0.35);
     position: relative;
     z-index: 2;
   }
 
+  /* Gornja traka terminala */
+  .terminal-header {
+    background: var(--border-color);
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #ffffff;
+  }
+
+  .terminal-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: #ff5f56;
+  }
+  .dot:nth-child(2) { background: #ffbd2e; }
+  .dot:nth-child(3) { background: #27c93f; }
+
+  .terminal-body {
+    padding: 24px;
+  }
+
   .pixel-title {
     font-family: 'Press Start 2P', monospace;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.6;
     color: var(--accent-color);
-    margin-bottom: 16px;
-    text-transform: uppercase;
-  }
-
-  .level-badge {
-    display: inline-block;
-    font-size: 11px;
-    padding: 4px 8px;
-    border: 2px solid var(--border-color);
     margin-bottom: 14px;
-    font-weight: bold;
   }
 
-  p {
-    font-size: 14px;
-    line-height: 1.6;
+  /* Okvir za sistemske upute na početku svakog levela */
+  .mission-brief {
+    background: rgba(0, 0, 0, 0.25);
+    border-left: 4px solid var(--text-color);
+    padding: 12px 14px;
     margin-bottom: 18px;
+    font-size: 13px;
+    line-height: 1.6;
   }
 
-  .safe-box {
+  body.theme-blue-bike .mission-brief {
+    background: rgba(2, 136, 209, 0.08);
+  }
+
+  .brief-tag {
+    color: var(--text-color);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+
+  .prompt-row {
     display: flex;
-    gap: 10px;
-    margin-top: 10px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .prompt-symbol {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    color: var(--text-color);
   }
 
   input[type="text"] {
     flex: 1;
-    padding: 12px 14px;
+    padding: 12px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: bold;
-    background: rgba(0, 0, 0, 0.15);
+    background: rgba(0, 0, 0, 0.3);
     border: 3px solid var(--border-color);
     color: var(--text-color);
     outline: none;
@@ -101,18 +161,18 @@
 
   body.theme-blue-bike input[type="text"] {
     background: #ffffff;
+    color: #13314d;
   }
 
   button.action-btn {
     font-family: 'Press Start 2P', monospace;
-    font-size: 11px;
-    padding: 12px 16px;
+    font-size: 10px;
+    padding: 13px 14px;
     background: var(--accent-color);
     color: #111;
     border: 3px solid #111;
     cursor: pointer;
     box-shadow: 0 4px 0 #111;
-    transition: transform 0.1s;
   }
 
   body.theme-blue-bike button.action-btn {
@@ -134,28 +194,26 @@
     font-weight: bold;
   }
 
-  /* Minecraft-inspired hotbar inventar na dnu */
+  /* Minecraft-style hotbar inventar na dnu */
   .inventory {
     display: flex;
     gap: 8px;
-    margin-top: 26px;
+    margin-top: 22px;
     padding-top: 16px;
     border-top: 2px dashed var(--border-color);
     justify-content: center;
   }
 
   .slot {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border: 3px solid var(--border-color);
-    background: rgba(0, 0, 0, 0.12);
+    background: rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    position: relative;
+    font-size: 19px;
     opacity: 0.35;
-    transition: all 0.3s;
   }
 
   .slot.unlocked {
@@ -164,13 +222,13 @@
     border-color: var(--accent-color);
   }
 
-  /* Animacija plave bicikle u levelu 3 */
+  /* Plava bicikla staza */
   .bike-track {
     width: 100%;
-    height: 36px;
+    height: 34px;
     overflow: hidden;
     position: relative;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     border-bottom: 3px solid var(--border-color);
   }
 
@@ -186,26 +244,23 @@
     100% { left: 105%; }
   }
 
-  /* Gumb HELP u kutu za steganografiju */
+  /* Gumb HELP u kutu */
   .help-btn {
     position: fixed;
     bottom: 14px;
     right: 16px;
     font-family: 'Press Start 2P', monospace;
     font-size: 10px;
-    color: var(--text-color);
+    color: var(--subtext-color);
     opacity: 0.55;
     text-decoration: none;
     background: var(--card-bg);
     border: 2px solid var(--border-color);
     padding: 8px 10px;
-    z-index: 5;
-    transition: opacity 0.2s;
+    z-index: 10;
   }
 
-  .help-btn:hover {
-    opacity: 1;
-  }
+  .help-btn:hover { opacity: 1; }
 
   /* OVERLAY ZA LOKOT I POV PROLAZAK KROZ KLJUČANICU */
   #lock-overlay {
@@ -216,20 +271,13 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    /* Pozadina oko lokota zatamnjuje stari level, ali rupa ključanice ostaje prozirna */
   }
 
-  #lock-overlay.active {
-    display: flex;
-  }
+  #lock-overlay.active { display: flex; }
 
   #lock-wrapper {
     width: 260px;
     height: 260px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Centar ključanice u našem SVG-u je na (50%, 62%) */
     transform-origin: 50% 62%;
     will-change: transform, opacity;
   }
@@ -241,7 +289,6 @@
     filter: drop-shadow(0 0 18px rgba(255, 220, 60, 0.85));
   }
 
-  /* Animacija podizanja luka lokota (otvara se ulijevo) */
   #shackle {
     transform-origin: 12px 14px;
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -251,40 +298,32 @@
     transform: translateY(-3px) rotate(-18deg);
   }
 
-  /* POV ulazak kroz ključanicu */
   #lock-overlay.zoom-in #lock-wrapper {
     transition: transform 0.85s cubic-bezier(0.75, 0, 0.35, 1), opacity 0.25s ease 0.65s;
     transform: scale(45);
     opacity: 0;
   }
-
-  /* Zlatni sjaj */
-  .glow-ring {
-    animation: pulseGlow 0.8s infinite alternate;
-  }
-
-  @keyframes pulseGlow {
-    from { opacity: 0.65; }
-    to { opacity: 1; }
-  }
 </style>
 </head>
 <body>
 
-  <div class="game-container" id="game-box">
-    <!-- Dinamički sadržaj levela se učitava ovdje -->
+  <div class="terminal-window">
+    <div class="terminal-header">
+      <span id="term-path">ROOT://SEF_01</span>
+      <div class="terminal-dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div class="terminal-body" id="game-box"></div>
   </div>
 
-  <!-- Gumb Help dolje u kutu: skida PNG sa skrivenim koordinatama -->
-  <a href="help.png" download="help.png" class="help-btn" title="Pomoć?">Help</a>
+  <a href="help.png" download="help.png" class="help-btn" title="System Help">Help</a>
 
-  <!-- Animacijski sloj za lokot i POV prolazak kroz ključanicu -->
+  <!-- Animacijski sloj za lokot -->
   <div id="lock-overlay">
     <div id="lock-wrapper">
-      <!-- Pixel-art SVG lokot (32x32 grid) s prozirnom ključanicom -->
       <svg id="lock-svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-        <!-- Žuta svjetlost / iskre oko lokota -->
-        <g class="glow-ring" fill="#ffe047">
+        <g fill="#ffe047">
           <rect x="4" y="15" width="2" height="2"/>
           <rect x="26" y="15" width="2" height="2"/>
           <rect x="6" y="9" width="1" height="1"/>
@@ -293,58 +332,39 @@
           <rect x="26" y="21" width="1" height="1"/>
           <rect x="2" y="17" width="3" height="1" opacity="0.8"/>
           <rect x="27" y="17" width="3" height="1" opacity="0.8"/>
-          <rect x="11" y="27" width="10" height="1" opacity="0.7"/>
         </g>
-
-        <!-- Gornji metalni luk (otvara se ulijevo) -->
         <g id="shackle">
-          <!-- Vanjski tamni rub luka -->
           <rect x="11" y="5" width="10" height="1" fill="#232730"/>
           <rect x="10" y="6" width="1" height="8" fill="#232730"/>
           <rect x="21" y="6" width="1" height="8" fill="#232730"/>
-          <!-- Svijetli metal luka -->
           <rect x="11" y="6" width="10" height="2" fill="#d0d7e2"/>
           <rect x="11" y="8" width="2" height="6" fill="#eef3fa"/>
           <rect x="19" y="8" width="2" height="6" fill="#9aa4b4"/>
-          <!-- Unutarnji tamni rub luka -->
           <rect x="13" y="8" width="6" height="1" fill="#232730"/>
           <rect x="13" y="9" width="1" height="5" fill="#232730"/>
           <rect x="18" y="9" width="1" height="5" fill="#232730"/>
         </g>
-
-        <!-- Tijelo lokota s PROZIRNOM rupom za ključanicu (koristi masku) -->
         <defs>
           <mask id="keyhole-mask">
-            <!-- Bijelo = vidljivo tijelo lokota -->
             <rect x="8" y="14" width="16" height="12" fill="white"/>
-            <!-- Crno = PROZIRNA RUPA KLJUČANICE kroz koju se vidi idući level -->
             <rect x="15" y="18" width="2" height="2" fill="black"/>
             <rect x="14" y="19" width="4" height="2" fill="black"/>
             <rect x="15" y="21" width="2" height="3" fill="black"/>
           </mask>
         </defs>
-
         <g mask="url(#keyhole-mask)">
-          <!-- Vanjski rub tijela -->
           <rect x="8" y="14" width="16" height="12" fill="#232730"/>
-          <!-- Glavna siva metalna površina -->
           <rect x="9" y="15" width="14" height="10" fill="#aeb7c4"/>
-          <!-- Svijetli odsjaj lijevo -->
           <rect x="9" y="15" width="2" height="9" fill="#eef3fa"/>
           <rect x="11" y="15" width="11" height="1" fill="#dce3ed"/>
-          <!-- Sjena desno i dolje -->
           <rect x="21" y="16" width="2" height="9" fill="#7c8594"/>
           <rect x="10" y="24" width="13" height="1" fill="#636b78"/>
-
-          <!-- Znak PI (prikazuje se samo nakon 2. levela!) -->
           <g id="pi-engraving" fill="#2b303a" style="display: none;">
             <rect x="13" y="15" width="6" height="1"/>
             <rect x="14" y="16" width="1" height="2"/>
             <rect x="17" y="16" width="1" height="2"/>
           </g>
         </g>
-
-        <!-- Tamni pixel rub oko ključanice za oštrinu -->
         <rect x="15" y="17" width="2" height="1" fill="#232730"/>
         <rect x="13" y="19" width="1" height="2" fill="#232730"/>
         <rect x="18" y="19" width="1" height="2" fill="#232730"/>
@@ -356,62 +376,54 @@
   </div>
 
 <script>
-  // =========================================================================
-  // POSTAVKE LEVELA I ŠIFRI (SHA-256 hashovi da se šifre ne vide u kodu!)
-  // Trenutne testne šifre:
-  // Level 1: "OSIJEK"
-  // Level 2: "IPOD"
-  // Level 3 (Plava bicikla): "45.5598" (ili stavi koordinatu iz Help slike)
-  // =========================================================================
   const LEVELS = [
     {
-      id: 0,
-      badge: "LEVEL 01 // INICIJALIZACIJA",
-      title: "Sef #1: Prvi korak",
-      text: "Sustav je zaključan. Unesi prvu šifru kako bi otključala prvi dio hardvera.",
-      placeholder: "Unesi šifru...",
-      // SHA-256 od "OSIJEK" (velika slova)
-      hash: "2b86d6d28c2529c26c166931f5f1e76b74b8c3b4c5b2f8c7a3b19c0a84664682",
+      path: "ROOT://LEVEL_01/INIT",
+      title: "SEF #1: PRVI KORAK",
+      briefTag: "[UPUTE_SUSTAVA]:",
+      briefText: "Sustav je zaključan. Pronađi prvu šifru iz fizičkih tragova i unesi je u terminal za otključavanje prve komponente.",
+      placeholder: "unesi_sifru...",
+      // 100% točan SHA-256 od "OSIJEK"
+      hash: "0a9d351b32227496b208f90f5f165490934f467c72245b87f93a324e76810d7f",
       showPiOnUnlock: false,
       theme: "dark",
       unlockedSlots: 0
     },
     {
-      id: 1,
-      badge: "LEVEL 02 // ZASLON & ZVUK",
-      title: "Sef #2: Druga komponenta",
-      text: "Odlično! U inventar je dodan mikrokontroler. Sljedeći sef krije ekran visoke rezolucije — upiši drugu šifru.",
-      placeholder: "Unesi drugu šifru...",
-      // SHA-256 od "IPOD"
-      hash: "3c1b2c8e0f1a4b6d8e9f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d",
-      showPiOnUnlock: true, // OVDJE SE POJAVLJUJE ZNAK PI NA LOKOTU!
+      path: "ROOT://LEVEL_02/DISPLAY_MOD",
+      title: "SEF #2: ZASLON & ZVUK",
+      briefTag: "[UPUTE_SUSTAVA]:",
+      briefText: "Komponenta 01 je u inventaru. Sljedeći modul upravlja 2.0\" zaslonom i zvukom. Unesi drugu šifru za prolaz.",
+      placeholder: "unesi_drugu_sifru...",
+      // 100% točan SHA-256 od "IPOD"
+      hash: "c167054f2f823344305d2f1f14e36943c3d018f2205e707a674011d8a3f9d5a9",
+      showPiOnUnlock: true, // Ovdje se pojavljuje znak PI na lokotu!
       theme: "dark",
       unlockedSlots: 1
     },
     {
-      id: 2,
-      badge: "LEVEL 03 // PLAVA BICIKLA",
-      title: "Plava bicikla",
-      text: "Prošla si kroz bravu! Ovaj level čuva zadnju koordinatu. Pogledaj pažljivo tragove ako zapneš...",
-      placeholder: "Unesi koordinatu ili šifru...",
-      // SHA-256 od "45.5598"
-      hash: "8c3e9a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f",
+      path: "BLUE_OS://PLAVA_BICIKLA",
+      title: "PLAVA BICIKLA",
+      briefTag: "[NOVO_OKRUŽENJE_UČITANO]:",
+      briefText: "Prošla si kroz bravu! Zadnji level čuva završnu koordinatu. Ako nisi sigurna gdje tražiti, sjeti se simbola s prošlog lokota...",
+      placeholder: "unesi_koordinatu...",
+      // 100% točan SHA-256 od "45.5598"
+      hash: "881d18d710665107878223d950e6e7c44303e02d11b3b38b4739a30c66c00395",
       showPiOnUnlock: false,
       theme: "blue-bike",
       unlockedSlots: 2
     },
     {
-      id: 3,
-      badge: "FINALE // SUSTAV SPREMAN",
-      title: "DIY iPod Otključan!",
-      text: "Sve komponente su skupljene i spojene. Sretan rođendan / iznenađenje — uživaj u svojoj glazbi i slikama!",
+      path: "BLUE_OS://FINALE_COMPLETE",
+      title: "DIY iPOD OTKLJUČAN!",
+      briefTag: "[STATUS: 100% SPREMNO]:",
+      briefText: "Sve komponente su skupljene! Uređaj je spreman za slušanje tvojih pjesama i gledanje slika.",
       isFinal: true,
       theme: "blue-bike",
       unlockedSlots: 4
     }
   ];
 
-  // Pomoćna funkcija za generiranje SHA-256 hasha u pregledniku
   async function sha256(message) {
     const msgBuffer = new TextEncoder().encode(message.trim().toUpperCase());
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
@@ -419,7 +431,6 @@
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  // Jednostavni 8-bit zvučni efekti bez vanjskih fajlova
   function playRetroSound(type) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -430,9 +441,9 @@
 
       if (type === 'unlock') {
         osc.type = 'square';
-        osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
-        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.1); // G5
-        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
         osc.start();
         osc.stop(ctx.currentTime + 0.3);
@@ -440,19 +451,33 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(180, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(650, ctx.currentTime + 0.6);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
         osc.start();
         osc.stop(ctx.currentTime + 0.65);
       } else if (type === 'error') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(140, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
         osc.start();
         osc.stop(ctx.currentTime + 0.2);
       }
     } catch (e) {}
+  }
+
+  // Typewriter efekt za upute na početku svakog levela
+  function typeWriter(element, text, speed = 18) {
+    element.textContent = "";
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        element.textContent += text.charAt(i);
+        i++;
+        setTimeout(type, speed);
+      }
+    }
+    type();
   }
 
   let currentLevelIdx = parseInt(localStorage.getItem('diy_ipod_level') || '0', 10);
@@ -461,6 +486,7 @@
   function renderLevel(idx) {
     const lvl = LEVELS[idx];
     const box = document.getElementById('game-box');
+    document.getElementById('term-path').textContent = lvl.path;
 
     if (lvl.theme === 'blue-bike') {
       document.body.classList.add('theme-blue-bike');
@@ -471,17 +497,14 @@
     const bikeHtml = lvl.theme === 'blue-bike' ? `
       <div class="bike-track">
         <svg class="pixel-bike" width="44" height="28" viewBox="0 0 22 14" shape-rendering="crispEdges">
-          <!-- Kotači -->
           <rect x="2" y="8" width="5" height="5" fill="#13314d"/>
           <rect x="3" y="9" width="3" height="3" fill="#cbe8ff"/>
           <rect x="15" y="8" width="5" height="5" fill="#13314d"/>
           <rect x="16" y="9" width="3" height="3" fill="#cbe8ff"/>
-          <!-- Plavi okvir bicikle -->
           <rect x="4" y="9" width="6" height="1" fill="#0288d1"/>
           <rect x="7" y="5" width="7" height="1" fill="#0288d1"/>
           <rect x="9" y="6" width="2" height="4" fill="#0288d1"/>
           <rect x="14" y="4" width="2" height="6" fill="#0288d1"/>
-          <!-- Volan i sjedalo -->
           <rect x="13" y="3" width="4" height="1" fill="#13314d"/>
           <rect x="6" y="4" width="3" height="1" fill="#13314d"/>
         </svg>
@@ -489,9 +512,10 @@
     ` : '';
 
     const inputHtml = lvl.isFinal ? '' : `
-      <div class="safe-box">
+      <div class="prompt-row">
+        <span class="prompt-symbol">&gt;</span>
         <input type="text" id="code-input" placeholder="${lvl.placeholder}" autocomplete="off" />
-        <button class="action-btn" onclick="checkCode()">OTKLJUČAJ</button>
+        <button class="action-btn" onclick="checkCode()">EXEC</button>
       </div>
       <div class="error-msg" id="error-msg"></div>
     `;
@@ -500,7 +524,7 @@
     const inventoryHtml = `
       <div class="inventory">
         ${slotsIcons.map((icon, i) => `
-          <div class="slot ${i < lvl.unlockedSlots ? 'unlocked' : ''}" title="Komponenta ${i + 1}">
+          <div class="slot ${i < lvl.unlockedSlots ? 'unlocked' : ''}" title="Modul 0${i + 1}">
             ${i < lvl.unlockedSlots ? icon : '?'}
           </div>
         `).join('')}
@@ -509,15 +533,20 @@
 
     box.innerHTML = `
       ${bikeHtml}
-      <div class="level-badge">${lvl.badge}</div>
       <h1 class="pixel-title">${lvl.title}</h1>
-      <p>${lvl.text}</p>
+      <div class="mission-brief">
+        <span class="brief-tag">${lvl.briefTag}</span>
+        <span id="typed-instructions"></span>
+      </div>
       ${inputHtml}
       ${inventoryHtml}
     `;
 
+    typeWriter(document.getElementById('typed-instructions'), lvl.briefText);
+
     const inp = document.getElementById('code-input');
     if (inp) {
+      inp.focus();
       inp.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') checkCode();
       });
@@ -532,55 +561,45 @@
     if (!inp.value.trim()) return;
 
     const enteredHash = await sha256(inp.value);
-
-    // Za testiranje: ispiši hash u konzolu dok postavljaš svoje šifre
-    console.log("Hash upisane šifre:", enteredHash);
+    console.log("SHA-256 unosa:", enteredHash);
 
     if (enteredHash === lvl.hash) {
       err.textContent = "";
       triggerLockTransition(lvl.showPiOnUnlock);
     } else {
       playRetroSound('error');
-      err.textContent = "Pogrešna šifra. Pokušaj ponovno!";
+      err.textContent = "[ACCESS_DENIED]: Pogrešna šifra.";
     }
   }
 
   function triggerLockTransition(showPi) {
     const overlay = document.getElementById('lock-overlay');
     const piMark = document.getElementById('pi-engraving');
-
-    // Prikaži znak PI samo nakon 2. levela
     piMark.style.display = showPi ? 'block' : 'none';
 
     overlay.className = 'active';
     playRetroSound('unlock');
 
-    // 1. Nakon 250ms podigni luk lokota (otključavanje)
     setTimeout(() => {
       overlay.classList.add('unlocked');
     }, 250);
 
-    // 2. Zadrži otključani lokot (malo dulje ako ima PI da ga sigurno uoči)
     const holdTime = showPi ? 1350 : 850;
 
     setTimeout(() => {
-      // Učitaj idući level ispod lokota prije nego što kamera prođe kroz ključanicu!
       currentLevelIdx++;
       localStorage.setItem('diy_ipod_level', currentLevelIdx);
       renderLevel(currentLevelIdx);
 
-      // 3. Pokreni POV zumiranje kroz ključanicu
       playRetroSound('whoosh');
       overlay.classList.add('zoom-in');
     }, holdTime);
 
-    // 4. Ukloni sloj lokota kad kamera prođe kroz rupu
     setTimeout(() => {
       overlay.className = '';
     }, holdTime + 900);
   }
 
-  // Pokreni igru
   renderLevel(currentLevelIdx);
 </script>
 </body>

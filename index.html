@@ -60,7 +60,6 @@
       background: var(--panel);
       display: flex;
       flex-direction: column;
-      gap: 6px;
       overflow-x: auto;
     }
 
@@ -72,19 +71,6 @@
       white-space: pre;
       animation: pulseGlow 3.5s infinite ease-in-out;
       user-select: none;
-    }
-
-    .header-meta {
-      font-size: 11px;
-      color: var(--muted);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 6px;
-      white-space: nowrap;
-    }
-
-    .header-meta b {
-      color: var(--accent);
-      font-weight: normal;
     }
 
     #terminal {
@@ -252,7 +238,6 @@
 ██║  ██║███████╗██████╔╝    ██║ ╚═╝ ██║╚██████╔╝╚██████╔╝██║ ╚████║
 ╚═╝  ╚═╝╚══════╝╚═════╝     ╚═╝     ╚═╝ ╚═════╝  ╚═════╝ ╚═╝  ╚═══╝
 </pre>
-    <div class="header-meta">LOC: <b>45°32'47.50"N 18°41'45.73"E</b> &nbsp;|&nbsp; SYS: <b>v1.0.0</b> &nbsp;|&nbsp; AUDIO: <b>SYNCED</b></div>
   </div>
 
   <div id="terminal"></div>
@@ -264,13 +249,13 @@
     </div>
     <div class="status-bar">
       <span id="status-stage">Zadatak: <b>1 / 1</b></span>
-      <span>Naredbe: <b>/help</b> • <b>/hint</b> • <b>uzeto</b></span>
+      <span>Naredbe: <b>/help</b> • <b>/status</b> • <b>uzeto</b></span>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // TESTNA KONFIGURACIJA (1 ZADATAK: question -> ans)
+    // KONFIGURACIJA ZADATAKA (OVDJE UREĐUJEŠ PITANJA, ODGOVORE I KOORDINATE)
     // =========================================================================
     const QUESTS = [
       {
@@ -278,9 +263,8 @@
         title: "NODE_01 // TEST",
         riddle: "question",
         answers: ["ans"],
-        hint: "Odgovor je: ans",
         coordsText: "45°32'47.50\"N 18°41'45.73\"E",
-        mapsUrl: "https://www.google.com/maps?q=45.546528,18.695925",
+        earthUrl: "https://earth.google.com/web/search/45.546528,18.695925",
         locationNote: "Točan odgovor! Otiđi na ove koordinate. Kad uzmeš paket, upiši 'uzeto'."
       }
     ];
@@ -333,7 +317,6 @@
       return wrap;
     }
 
-    // Brzi typewriter ispis
     function appendAgentTyped(prefixHtml, plainText, suffixHtml = "", onDone = null) {
       const wrap = document.createElement("div");
       wrap.className = "msg-agent";
@@ -364,7 +347,6 @@
       }, 14);
     }
 
-    // Animacija dekodiranja koordinata (brojevi se vrte pa se zaključaju)
     function scrambleReveal(element, finalText) {
       const chars = "0123456789NSEW°'\"";
       let iteration = 0;
@@ -392,7 +374,7 @@
         <div class="coords-card">
           <div class="coords-title">📍 Otključane koordinate</div>
           <div class="coords-val" data-final="${q.coordsText}">${q.coordsText}</div>
-          <a class="coords-link" href="${q.mapsUrl}" target="_blank" rel="noopener">↗ Otvori u Google Kartama</a>
+          <a class="coords-link" href="${q.earthUrl}" target="_blank" rel="noopener">↗ Otvori u Google Earthu</a>
         </div>
       `;
     }
@@ -433,7 +415,6 @@
       if (clean === "/help" || clean === "help") {
         appendAgentInstant(
           `Dostupne naredbe:\n` +
-          `  <span class="tag-accent">/hint</span>   - Pomoć za trenutno pitanje\n` +
           `  <span class="tag-accent">uzeto</span>   - Potvrđuje preuzimanje na lokaciji\n` +
           `  <span class="tag-accent">/status</span> - Trenutni zadatak ili koordinate\n` +
           `  <span class="tag-accent">/clear</span>  - Čisti ekran\n` +
@@ -468,11 +449,6 @@
 
       const q = QUESTS[state.questIndex];
 
-      if (clean === "/hint" || clean === "hint") {
-        appendAgentInstant(`<div class="tool-call">HINT // <strong>${q.title}</strong></div>💡 ${q.hint}`);
-        return;
-      }
-
       if (!state.solvedCurrent) {
         const isCorrect = q.answers.some(ans => clean === ans.toLowerCase());
 
@@ -487,7 +463,7 @@
         } else {
           appendAgentInstant(
             `<div class="tool-call">AUTH: <span class="tag-err">ACCESS_DENIED</span></div>` +
-            `<span class="tag-err">✖ Netočno.</span> Pokušaj ponovno ili upiši <span class="tag-accent">/hint</span>.`
+            `<span class="tag-err">✖ Netočno.</span> Pokušaj ponovno.`
           );
         }
         return;
@@ -530,7 +506,6 @@
 
     terminal.addEventListener("click", () => input.focus());
 
-    // Kratki boot-log pri pokretanju
     function bootSequence() {
       updateStatus();
       const logs = [
